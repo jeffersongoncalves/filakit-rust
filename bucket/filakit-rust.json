@@ -7,11 +7,11 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.0/filakit-rust-0.1.0-x86_64-pc-windows-msvc.zip",
-      "hash": ""
+      "hash": "ef45e2b07ada1beb4fe197d82b76f64027c10ff3496faa8b2e612a3f35776ce9"
     },
     "arm64": {
       "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.0/filakit-rust-0.1.0-aarch64-pc-windows-msvc.zip",
-      "hash": ""
+      "hash": "0b523361f57626f7726f076d3ee5b5f21008548be7273fba083a53e3cda61f47"
     }
   },
   "bin": "filakit.exe",
