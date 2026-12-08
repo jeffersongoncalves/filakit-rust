@@ -1,0 +1,86 @@
+# The profile repo (jeffersongoncalves/jeffersongoncalves) dispatches
+# `update-starterkits` whenever plugins.json changes. This rebuilds the embedded
+# kit list (src/starterkits.json) and the README table from it, then, if anything
+# changed, bumps the patch version, tags it and runs release.yml on the tag.
+name: Update Starter Kits
+
+on:
+  repository_dispatch:
+    types: [update-starterkits]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-starterkits
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Fetch and compile starter kits
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/jeffersongoncalves/jeffersongoncalves/refs/heads/master/plugins.json -o /tmp/plugins.json
+          jq '[.startkit.featured[], .startkit.legacy[][]] | map({title, package})' /tmp/plugins.json > src/starterkits.json
+          echo "Compiled $(jq length src/starterkits.json) starter kits into src/starterkits.json"
+          python3 - <<'EOF'
+          import json, re
+          kits = json.load(open("src/starterkits.json", encoding="utf-8"))
+          grouped = {}
+          for kit in kits:
+              m = re.search(r"v(\d+)$", kit["package"], re.I) or re.search(r"v(\d+)", kit["title"], re.I)
+              grouped.setdefault(f"v{m.group(1)}" if m else "Other", []).append(kit)
+          md = "## Available Starter Kits\n"
+          for version, items in grouped.items():
+              md += f"\n### Filament {version}\n\n| Kit | Package |\n|-----|--------|\n"
+              md += "".join(f"| {k['title']} | `{k['package']}` |\n" for k in items)
+          readme = open("README.md", encoding="utf-8").read()
+          readme = re.sub(r"(<!-- STARTERKITS:START -->).*(<!-- STARTERKITS:END -->)",
+                          lambda _: f"<!-- STARTERKITS:START -->\n{md.strip()}\n<!-- STARTERKITS:END -->",
+                          readme, flags=re.S)
+          open("README.md", "w", encoding="utf-8").write(readme)
+          EOF
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet src/starterkits.json README.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat src/starterkits.json README.md
+          fi
+
+      - name: Bump version, commit and tag
+        id: bump
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          current=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          IFS='.' read -r ma mi pa <<< "$current"
+          next="$ma.$mi.$((pa + 1))"
+          while git ls-remote --exit-code --tags origin "refs/tags/$next" > /dev/null; do
+            pa=$((pa + 1)); next="$ma.$mi.$((pa + 1))"
+          done
+          sed -i "0,/^version = \".*\"/s//version = \"$next\"/" Cargo.toml
+          cargo update --workspace
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: update starter kits from plugins.json ($next)"
+          git tag "$next"
+          git push origin main "$next"
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+
+      # Tags pushed with GITHUB_TOKEN do not start workflows; workflow_dispatch does.
+      - name: Trigger release
+        if: steps.changes.outputs.changed == 'true'
+        run: gh workflow run release.yml --ref "${{ steps.bump.outputs.tag }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
