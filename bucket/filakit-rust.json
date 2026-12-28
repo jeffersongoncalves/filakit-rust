@@ -1,17 +1,17 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scaffold Laravel apps from Filakit (Filament) starter kits with one native filakit.exe.",
   "homepage": "https://github.com/jeffersongoncalves/filakit-rust",
   "license": "MIT",
   "notes": "Installs as `filakit`. Needs the Laravel installer (`composer global require laravel/installer`) for `filakit new`.",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.0/filakit-rust-0.1.0-x86_64-pc-windows-msvc.zip",
-      "hash": "ef45e2b07ada1beb4fe197d82b76f64027c10ff3496faa8b2e612a3f35776ce9"
+      "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.1/filakit-rust-0.1.1-x86_64-pc-windows-msvc.zip",
+      "hash": "43d3169ecabec880b7d708e51f7e173f03f7de66068d11fc84e1897785c86830"
     },
     "arm64": {
-      "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.0/filakit-rust-0.1.0-aarch64-pc-windows-msvc.zip",
-      "hash": "0b523361f57626f7726f076d3ee5b5f21008548be7273fba083a53e3cda61f47"
+      "url": "https://github.com/jeffersongoncalves/filakit-rust/releases/download/0.1.1/filakit-rust-0.1.1-aarch64-pc-windows-msvc.zip",
+      "hash": "22b82f0119d561a26693061e2ef51046e250805edde205fcf81a96194b37d52b"
     }
   },
   "bin": "filakit.exe",
