@@ -1,6 +1,6 @@
 [package]
-name = "filakit-rust"
-version = "0.1.1"
+name = "jeffersongoncalves-filakit-rust"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Scaffold Laravel apps from Filakit (Filament) starter kits: pick a kit, run laravel new --using, register private kits over SSH."

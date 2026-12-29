@@ -33,7 +33,7 @@ winget install JeffersonGoncalves.FilakitRust
 **Cargo**
 
 ```console
-cargo install filakit-rust
+cargo install jeffersongoncalves-filakit-rust
 ```
 
 **Download**: grab the archive for your machine from [Releases](https://github.com/jeffersongoncalves/filakit-rust/releases) (`x86_64-pc-windows-msvc` for most PCs, `aarch64-pc-windows-msvc` for ARM) and put `filakit.exe` in a folder on your `PATH`. Linux (static musl) and macOS builds are there too.
